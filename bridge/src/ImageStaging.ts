@@ -3,7 +3,7 @@
 
 import { mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { randomUUID } from "node:crypto";
 import type { Logger } from "./log/StructuredLog.js";
 
@@ -76,7 +76,8 @@ export class ImageStaging {
 
     private async gcOrphanInboxes(): Promise<void> {
         const root = dirname(this.inboxDir);
-        const selfDirName = this.inboxDir.split("/").pop() ?? "";
+        // Windows 対応: path 区切りが `\` のため split("/") では self を判別できない。
+        const selfDirName = basename(this.inboxDir);
         let entries: string[];
         try {
             entries = await readdir(root);
