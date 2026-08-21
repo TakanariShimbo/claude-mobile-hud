@@ -2,6 +2,7 @@
 // Phone `Pairing.QrPayload` (§3.2.6.2) と shape を一致させる契約。
 
 import { networkInterfaces } from "node:os";
+import { pathToFileURL } from "node:url";
 import qrcode from "qrcode-terminal";
 import { loadConfig } from "./config/Config.js";
 
@@ -87,5 +88,8 @@ function main(): void {
 }
 
 // docs/03 §5.5.5: vitest import で main() を走らせない CLI 起動 guard。
-const isDirectExec = import.meta.url === `file://${process.argv[1]}`;
+// Windows 対応: argv[1] は `C:\...` 形式で `file://` 直結合だと一致しないため
+// pathToFileURL で正規化してから比較する (POSIX でも等価)。
+const entry = process.argv[1];
+const isDirectExec = entry !== undefined && import.meta.url === pathToFileURL(entry).href;
 if (isDirectExec) main();
